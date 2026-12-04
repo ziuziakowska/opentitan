@@ -191,6 +191,18 @@ void *OT_PREFIX_IF_NOT_RV32(memchr)(const void *ptr, int value, size_t len) {
   const unsigned char *ptr8 = (const unsigned char *)ptr;
   const uint8_t value8 = (uint8_t)value;
 
+#ifdef OT_PLATFORM_CHERIOT
+  // !!! Quick CHERIoT hack: callers use `memchr(s, '\0', PTRDIFF_MAX)` as a
+  // `strlen`, and the word-at-a-time loop below then reads past the end of `s`,
+  // which faults on a capability bounded to the string. Clamp `len` to what the
+  // capability allows. Revisit: fix the callers and/or the word loop properly.
+  size_t avail =
+      __builtin_cheri_length_get(ptr) - __builtin_cheri_offset_get(ptr);
+  if (len > avail) {
+    len = avail;
+  }
+#endif
+
   size_t body_offset, tail_offset;
   compute_alignment(ptr, NULL, len, &body_offset, &tail_offset);
   size_t i = 0;

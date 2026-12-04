@@ -33,6 +33,32 @@ typedef __PTRADDR_TYPE__ ot_word_t;
 typedef uintptr_t ot_word_t;
 #endif
 typedef ptrdiff_t ot_sword_t;
+
+#if defined(__CHERIOT__)
+// TODO: Move this elsewhere.
+extern void *_infinite_memory_cap;
+#endif
+
+/**
+ * Converts the integer address `addr` into a dereferenceable pointer of type
+ * `type`.
+ *
+ * Use this for fixed addresses (MMIO, memory regions from the linker or the
+ * device table). On CHERIoT, a pointer cast from an integer carries no
+ * authority and faults on use, so the address is instead set on the root
+ * capability. Elsewhere this is a plain cast.
+ */
+#if defined(__CHERIOT__)
+#define OT_ADDR_TO_PTR(type, addr) \
+  ((type)__builtin_cheri_address_set(_infinite_memory_cap, (ot_word_t)(addr)))
+#else
+#define OT_ADDR_TO_PTR(type, addr) ((type)(uintptr_t)(addr))
+#endif
+
+/**
+ * Returns the address of the pointer `ptr` as an `ot_word_t`.
+ */
+#define OT_PTR_TO_ADDR(ptr) ((ot_word_t)(ptr))
 #endif
 
 /**
@@ -435,6 +461,14 @@ typedef ptrdiff_t ot_sword_t;
  */
 #if __riscv_xlen == 32
 #define OT_PLATFORM_RV32 1
+#endif
+
+/**
+ * A macro indicating that software runs in CHERIoT capability mode. This is a
+ * refinement of `OT_PLATFORM_RV32`, which is also defined.
+ */
+#if defined(__CHERIOT__)
+#define OT_PLATFORM_CHERIOT 1
 #endif
 
 /**

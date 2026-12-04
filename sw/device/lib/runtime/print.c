@@ -440,14 +440,15 @@ static void process_specifier(buffer_sink_t out, format_specifier_t spec,
       }
       // Pointers are formatted as 0x<hex digits>, where the width is always
       // set to the number necessary to represent a pointer on the current
-      // platform, that is, the size of uintptr_t in nybbles. For example, on
+      // platform, that is, the size of an address in nybbles. For example, on
       // different architecutres the null pointer prints as
       // - rv32imc: 0x00000000 (four bytes, eight nybbles).
+      // - CHERIoT: 0x00000000 (only the address of the capability).
       // - amd64:   0x0000000000000000 (eight bytes, sixteen nybbles).
       *bytes_written += out.sink(out.data, "0x", 2);
-      uintptr_t value = va_arg(*args, uintptr_t);
+      ot_word_t value = (ot_word_t)va_arg(*args, uintptr_t);
       *bytes_written +=
-          write_digits(out, value, sizeof(uintptr_t) * 2, '0', 16, kDigitsLow);
+          write_digits(out, value, sizeof(ot_word_t) * 2, '0', 16, kDigitsLow);
       break;
     }
     case kUnsignedHexLow:

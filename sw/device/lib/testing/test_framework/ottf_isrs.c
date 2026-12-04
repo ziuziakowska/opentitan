@@ -86,10 +86,10 @@ void ottf_generic_fault_print(ottf_trapframe_t *exc_info, const char *reason,
     base_printf("\n");
     uint32_t ram_base_addr =
         dt_sram_ctrl_memory_base(kDtSramCtrlMain, kDtSramCtrlMemoryRam);
-    uint32_t *ram_start = (uint32_t *)ram_base_addr;
+    uint32_t *ram_start = OT_ADDR_TO_PTR(uint32_t *, ram_base_addr);
     uint32_t ram_size =
         dt_sram_ctrl_memory_size(kDtSramCtrlMain, kDtSramCtrlMemoryRam);
-    uint32_t *ram_end = (uint32_t *)(ram_base_addr + ram_size);
+    uint32_t *ram_end = OT_ADDR_TO_PTR(uint32_t *, ram_base_addr + ram_size);
 
     extern const char _text_start[], _text_end[];
     const uint32_t text_start = (uint32_t)_text_start;

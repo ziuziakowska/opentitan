@@ -7,9 +7,15 @@
 #include <assert.h>
 #include <stddef.h>
 
+#include "sw/device/lib/base/macros.h"
+
+// FreeRTOS has no CHERIoT port yet: on CHERIoT the OTTF only supports running
+// `test_main()` on bare metal, and the task API below is stubbed out.
+#ifndef OT_PLATFORM_CHERIOT
 #include "external/freertos/include/FreeRTOS.h"
 #include "external/freertos/include/queue.h"
 #include "external/freertos/include/task.h"
+#endif
 #include "hw/top/dt/rstmgr.h"
 #include "hw/top/dt/rv_core_ibex.h"
 #include "sw/device/lib/arch/device.h"
@@ -49,6 +55,8 @@ extern void *pxCurrentTCB;
 // A global random number generator testutil handle.
 rand_testutils_rng_t rand_testutils_rng_ctx;
 
+#ifndef OT_PLATFORM_CHERIOT
+
 // The OTTF overrides the default machine ecall exception handler to implement
 // FreeRTOS context switching, required for supporting cooperative scheduling.
 void ottf_machine_ecall_handler(ottf_trapframe_t *exc_info) {
@@ -82,6 +90,27 @@ void ottf_task_delete_self(void) { vTaskDelete(/*xTask=*/NULL); }
 char *ottf_task_get_self_name(void) {
   return pcTaskGetName(/*xTaskToQuery=*/NULL);
 }
+#else   // OT_PLATFORM_CHERIOT
+void ottf_machine_ecall_handler(ottf_trapframe_t *exc_info) {
+  LOG_ERROR("OTTF does not support machine-mode ecall on CHERIoT.");
+}
+
+bool ottf_task_create(ottf_task_t task_function, const char *task_name,
+                      configSTACK_DEPTH_TYPE task_stack_depth,
+                      uint32_t task_priority) {
+  LOG_ERROR("OTTF does not support FreeRTOS tasks on CHERIoT.");
+  return false;
+}
+
+void ottf_task_yield(void) {}
+
+void ottf_task_delete_self(void) {
+  LOG_ERROR("OTTF does not support FreeRTOS tasks on CHERIoT.");
+  CHECK(false);
+}
+
+char *ottf_task_get_self_name(void) { return "test_main"; }
+#endif  // OT_PLATFORM_CHERIOT
 
 /* Array holding the report statuses.
  *
@@ -192,6 +221,11 @@ void _ottf_main(void) {
   rand_testutils_rng_ctx = rand_testutils_init(&rv_core_ibex);
 
   // Run the test.
+#ifdef OT_PLATFORM_CHERIOT
+  CHECK(!kOttfTestConfig.enable_concurrency,
+        "OTTF concurrency is not supported on CHERIoT.");
+  test_wrapper(NULL);
+#else
   if (kOttfTestConfig.enable_concurrency) {
     // Run `test_main()` in a FreeRTOS task, allowing other FreeRTOS tasks to
     // be spawned, if requested in the main test task. Note, we spawn the main
@@ -202,6 +236,7 @@ void _ottf_main(void) {
     // Otherwise, launch `test_main()` on bare-metal.
     test_wrapper(NULL);
   }
+#endif  // OT_PLATFORM_CHERIOT
 
   // Unreachable.
   CHECK(false);
