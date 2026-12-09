@@ -33,6 +33,30 @@ typedef __PTRADDR_TYPE__ ot_word_t;
 typedef uintptr_t ot_word_t;
 #endif
 typedef ptrdiff_t ot_sword_t;
+
+/**
+ * Convert the integer address `addr` into a valid pointer of type `type`.
+ *
+ * In CHERIoT mode, this derives a capability pointing to `addr` from
+ * `_infinite_memory_cap`, which the crt initialises with the root/infinite
+ * memory capability.
+ *
+ * In RV32 this is just a regular cast.
+ */
+#ifdef __CHERIOT__
+
+extern void *_infinite_memory_cap;
+
+#define OT_ADDR_TO_PTR(type, addr) \
+  ((type)__builtin_cheri_address_set(_infinite_memory_cap, (ot_word_t)(addr)))
+#else
+#define OT_ADDR_TO_PTR(type, addr) ((type)(uintptr_t)(addr))
+#endif
+
+/**
+ * Returns the address of the pointer `ptr` as an `ot_word_t`.
+ */
+#define OT_PTR_TO_ADDR(ptr) ((ot_word_t)(ptr))
 #endif
 
 /**

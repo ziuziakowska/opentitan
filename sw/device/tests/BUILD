@@ -4225,6 +4225,22 @@ opentitan_test(
 )
 
 opentitan_test(
+    name = "rv_timer_smoketest_cheriot",
+    srcs = ["rv_timer_smoketest.c"],
+    exec_env = CHERIOT_SMOKETEST_ENVS,
+    platform = CHERIOT_PLATFORM,
+    deps = [
+        "//hw/top/dt",
+        "//sw/device/lib/dif:rv_timer",
+        "//sw/device/lib/runtime:hart",
+        "//sw/device/lib/runtime:ibex",
+        "//sw/device/lib/runtime:irq",
+        "//sw/device/lib/runtime:log",
+        "//sw/device/lib/testing/test_framework:ottf_main",
+    ],
+)
+
+opentitan_test(
     name = "rv_timer_systick_test",
     srcs = ["rv_timer_systick_test.c"],
     exec_env = dicts.add(
@@ -4843,6 +4859,21 @@ opentitan_test(
             "//hw/top_earlgrey:silicon_creator": None,
         },
     ),
+    deps = [
+        "//hw/top/dt",
+        "//sw/device/lib/arch:device",
+        "//sw/device/lib/base:mmio",
+        "//sw/device/lib/dif:uart",
+        "//sw/device/lib/runtime:hart",
+        "//sw/device/lib/testing/test_framework:ottf_main",
+    ],
+)
+
+opentitan_test(
+    name = "uart_smoketest_cheriot",
+    srcs = ["uart_smoketest.c"],
+    exec_env = CHERIOT_SMOKETEST_ENVS,
+    platform = CHERIOT_PLATFORM,
     deps = [
         "//hw/top/dt",
         "//sw/device/lib/arch:device",
