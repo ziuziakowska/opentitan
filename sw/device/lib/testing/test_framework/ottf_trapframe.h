@@ -35,6 +35,27 @@
 /**
  * Definition of the OTTF Trapframe for C code.
  */
+#ifdef __CHERIOT__
+
+typedef struct ottf_trapframe {
+  uintptr_t mepc;
+  uintptr_t ra;
+  uintptr_t t0;
+  uintptr_t t1;
+  uintptr_t t2;
+  uintptr_t s0;
+  uintptr_t s1;
+  uintptr_t a0;
+  uintptr_t a1;
+  uintptr_t a2;
+  uintptr_t a3;
+  uintptr_t a4;
+  uintptr_t a5;
+  uint32_t mstatus;
+} ottf_trapframe_t;
+
+#else
+
 typedef struct ottf_trapframe {
   uint32_t mepc;
   uint32_t ra;
@@ -68,12 +89,35 @@ typedef struct ottf_trapframe {
   uint32_t mstatus;
 } ottf_trapframe_t;
 
+#endif  // __CHERIOT__
+
 #endif  // __ASSEMBLER__
 
 /**
  * Field offsets of and size of `ottf_trapframe_t`
  * for use in Assembly context save/restore code.
  */
+
+#ifdef __CHERIOT__
+
+#define OTTF_TRAPFRAME_SIZE 112
+
+#define OTTF_TRAPFRAME_OFFSET_MEPC 0
+#define OTTF_TRAPFRAME_OFFSET_RA 8
+#define OTTF_TRAPFRAME_OFFSET_T0 16
+#define OTTF_TRAPFRAME_OFFSET_T1 24
+#define OTTF_TRAPFRAME_OFFSET_T2 32
+#define OTTF_TRAPFRAME_OFFSET_S0 40
+#define OTTF_TRAPFRAME_OFFSET_S1 48
+#define OTTF_TRAPFRAME_OFFSET_A0 56
+#define OTTF_TRAPFRAME_OFFSET_A1 64
+#define OTTF_TRAPFRAME_OFFSET_A2 72
+#define OTTF_TRAPFRAME_OFFSET_A3 80
+#define OTTF_TRAPFRAME_OFFSET_A4 88
+#define OTTF_TRAPFRAME_OFFSET_A5 96
+#define OTTF_TRAPFRAME_OFFSET_MSTATUS 104
+
+#else
 
 #define OTTF_TRAPFRAME_SIZE 120
 
@@ -108,6 +152,8 @@ typedef struct ottf_trapframe {
 #define OTTF_TRAPFRAME_OFFSET_T6 112
 #define OTTF_TRAPFRAME_OFFSET_MSTATUS 116
 
+#endif  // __CHERIOT__
+
 // Include guard for assembler
 #ifndef __ASSEMBLER__
 
@@ -140,6 +186,9 @@ static_assert(offsetof(ottf_trapframe_t, a4) == OTTF_TRAPFRAME_OFFSET_A4,
               "incorrect offset of a4 in ottf_trapframe_t");
 static_assert(offsetof(ottf_trapframe_t, a5) == OTTF_TRAPFRAME_OFFSET_A5,
               "incorrect offset of a5 in ottf_trapframe_t");
+
+#ifndef __CHERIOT__
+
 static_assert(offsetof(ottf_trapframe_t, a6) == OTTF_TRAPFRAME_OFFSET_A6,
               "incorrect offset of a6 in ottf_trapframe_t");
 static_assert(offsetof(ottf_trapframe_t, a7) == OTTF_TRAPFRAME_OFFSET_A7,
@@ -172,6 +221,9 @@ static_assert(offsetof(ottf_trapframe_t, t5) == OTTF_TRAPFRAME_OFFSET_T5,
               "incorrect offset of t5 in ottf_trapframe_t");
 static_assert(offsetof(ottf_trapframe_t, t6) == OTTF_TRAPFRAME_OFFSET_T6,
               "incorrect offset of t6 in ottf_trapframe_t");
+
+#endif  // __CHERIOT__
+
 static_assert(offsetof(ottf_trapframe_t, mstatus) ==
                   OTTF_TRAPFRAME_OFFSET_MSTATUS,
               "incorrect offset of mstatus in ottf_trapframe_t");
